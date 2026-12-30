@@ -4,25 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Atlas — The Winter Sprint</title>
+<meta http-equiv="refresh" content="0; url=study-planner.html">
+<link rel="canonical" href="study-planner.html">
 </head>
-<body>
-<p style="font:16px system-ui,sans-serif;padding:24px">Loading the planner…</p>
-<script src="payload-1.js"></script>
-<script src="payload-2.js"></script>
-<script>
-(async function(){
-  try {
-    var b64 = (window.__PL1 || '') + (window.__PL2 || '');
-    var bin = Uint8Array.from(atob(b64), function(c){ return c.charCodeAt(0); });
-    var stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
-    var html = await new Response(stream).text();
-    document.open();
-    document.write(html);
-    document.close();
-  } catch (e) {
-    document.body.textContent = 'Could not load the planner: ' + e.message;
-  }
-})();
-</script>
+<body style="font:16px system-ui,sans-serif;padding:24px">
+<p><a href="study-planner.html">Open the study planner</a></p>
+<script>location.replace('study-planner.html');</script>
 </body>
 </html>
