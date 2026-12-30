@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>sync probe 3</title></head>
+<head><meta charset="utf-8"><title>sync probe 4</title></head>
 <body>
 <pre id="out">running...</pre>
 <script>
@@ -11,26 +11,16 @@
     try { var r = await fn(); log(name + ' :: ' + JSON.stringify(r)); return r; }
     catch(e){ log(name + ' :: FAIL ' + e.message); return null; }
   }
-  await probe('jsonblob.options', async function(){
-    var r = await fetch('https://jsonblob.com/api/jsonBlob', {method:'OPTIONS', headers:{'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});
-    return {status:r.status, acao:r.headers.get('access-control-allow-origin'), acam:r.headers.get('access-control-allow-methods'), acah:r.headers.get('access-control-allow-headers')};
+  await probe('kvdb.get', async function(){ var r = await fetch('https://kvdb.io/'); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)}; });
+  var bk = await probe('kvdb.create', async function(){
+    var r = await fetch('https://kvdb.io/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'email=vishnubediofficial@gmail.com'});
+    return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)};
   });
-  var c1 = await probe('jsonblob.post.plain', async function(){
-    var r = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({done:[],updated:0})});
-    return {status:r.status, loc:r.headers.get('location'), acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)};
+  await probe('pantry.root', async function(){ var r = await fetch('https://getpantry.cloud/apiv1/pantry'); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)}; });
+  var pa = await probe('pantry.create', async function(){
+    var r = await fetch('https://getpantry.cloud/apiv1/pantry', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name:'Study Atlas', email:'vishnubediofficial@gmail.com'})});
+    return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,200)};
   });
-  var c2 = await probe('jsonblob.post.json', async function(){
-    var r = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({done:[],updated:0})});
-    return {status:r.status, loc:r.headers.get('location'), body:(await r.text()).slice(0,120)};
-  });
-  var u = (c1 && c1.loc) || (c2 && c2.loc) || '';
-  if (u) {
-    await probe('jsonblob.get', async function(){ var r = await fetch(u, {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,120)}; });
-    await probe('jsonblob.put.json', async function(){ var r = await fetch(u, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({done:['probe'], updated:1})}); return {status:r.status, body:(await r.text()).slice(0,120)}; });
-    await probe('jsonblob.put.plain', async function(){ var r = await fetch(u, {method:'PUT', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({done:['probe2'], updated:2})}); return {status:r.status, body:(await r.text()).slice(0,120)}; });
-    await probe('jsonblob.get2', async function(){ var r = await fetch(u + '?t=' + Date.now(), {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,120)}; });
-    log('BLOB=' + u);
-  }
   log('DONE');
 })();
 </script>
