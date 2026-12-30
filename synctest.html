@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>sync probe</title></head>
+<head><meta charset="utf-8"><title>sync probe 2</title></head>
 <body>
 <pre id="out">running...</pre>
 <script>
@@ -11,19 +11,13 @@
     try { var r = await fn(); log(name + ' :: ' + JSON.stringify(r)); return r; }
     catch(e){ log(name + ' :: FAIL ' + e.message); return null; }
   }
-  var created = await probe('jsonblob.create', async function(){
-    var r = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({done:[], updated:0})});
-    var loc = r.headers.get('Location') || r.headers.get('location') || '';
-    var t = await r.text();
-    return {status:r.status, loc:loc, body:t.slice(0,100)};
-  });
-  if (created && created.loc) {
-    var u = created.loc;
-    await probe('jsonblob.get', async function(){ var r = await fetch(u, {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
-    await probe('jsonblob.put', async function(){ var r = await fetch(u, {method:'PUT', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({done:['probe'], updated:1})}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
-    await probe('jsonblob.get2', async function(){ var r = await fetch(u + '?t=' + Date.now(), {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
-    log('BLOB=' + u);
-  }
+  await probe('github.zen', async function(){ var r = await fetch('https://api.github.com/zen'); return r.status; });
+  await probe('jsonblob.get', async function(){ var r = await fetch('https://jsonblob.com/api/jsonBlob/1', {headers:{'Accept':'application/json'}}); return r.status; });
+  await probe('npoint.get', async function(){ var r = await fetch('https://api.npoint.io/'); return r.status; });
+  await probe('extendsclass.post', async function(){ var r = await fetch('https://json.extendsclass.com/bin', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({a:1})}); var t = await r.text(); return {status:r.status, body:t.slice(0,200)}; });
+  await probe('jsonstorage.post', async function(){ var r = await fetch('https://api.jsonstorage.net/v1/json', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({a:1})}); var t = await r.text(); return {status:r.status, body:t.slice(0,200)}; });
+  await probe('textdb.get', async function(){ var r = await fetch('https://textdb.online/'); return r.status; });
+  await probe('kvdb.get', async function(){ var r = await fetch('https://kvdb.io/'); return r.status; });
   log('DONE');
 })();
 </script>
