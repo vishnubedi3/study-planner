@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>sync probe 4</title></head>
+<head><meta charset="utf-8"><title>sync probe 5</title></head>
 <body>
 <pre id="out">running...</pre>
 <script>
@@ -11,16 +11,11 @@
     try { var r = await fn(); log(name + ' :: ' + JSON.stringify(r)); return r; }
     catch(e){ log(name + ' :: FAIL ' + e.message); return null; }
   }
-  await probe('kvdb.get', async function(){ var r = await fetch('https://kvdb.io/'); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)}; });
-  var bk = await probe('kvdb.create', async function(){
-    var r = await fetch('https://kvdb.io/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'email=vishnubediofficial@gmail.com'});
-    return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)};
-  });
-  await probe('pantry.root', async function(){ var r = await fetch('https://getpantry.cloud/apiv1/pantry'); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,120)}; });
-  var pa = await probe('pantry.create', async function(){
-    var r = await fetch('https://getpantry.cloud/apiv1/pantry', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name:'Study Atlas', email:'vishnubediofficial@gmail.com'})});
-    return {status:r.status, acao:r.headers.get('access-control-allow-origin'), body:(await r.text()).slice(0,200)};
-  });
+  var base = 'https://kvdb.io/Cb9oaKL9NSviv6FGRQ1tRz/progress';
+  await probe('kvdb.put1', async function(){ var r = await fetch(base, {method:'PUT', body: JSON.stringify({done:['a'], updated:1})}); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), text:(await r.text()).slice(0,100)}; });
+  await probe('kvdb.get1', async function(){ var r = await fetch(base + '?t=' + Date.now()); return {status:r.status, acao:r.headers.get('access-control-allow-origin'), text:(await r.text()).slice(0,200)}; });
+  await probe('kvdb.put2', async function(){ var r = await fetch(base, {method:'PUT', body: JSON.stringify({done:['a','b'], updated:2})}); return {status:r.status, text:(await r.text()).slice(0,100)}; });
+  await probe('kvdb.get2', async function(){ var r = await fetch(base + '?t=' + Date.now()); return {status:r.status, text:(await r.text()).slice(0,200)}; });
   log('DONE');
 })();
 </script>
