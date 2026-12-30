@@ -1,0 +1,33 @@
+name: Build standalone HTML
+on:
+  push:
+    paths:
+      - 'payload-1.js'
+      - 'payload-2.js'
+      - 'payload-3.js'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode payloads into study-planner.html
+        run: |
+          node -e '
+          const fs = require("fs");
+          const zlib = require("zlib");
+          const parts = [1,2,3].map(function(i){
+            const s = fs.readFileSync("payload-" + i + ".js", "utf8");
+            const m = s.match(/"([A-Za-z0-9+/=]+)"/);
+            return m ? m[1] : "";
+          });
+          fs.writeFileSync("study-planner.html", zlib.gunzipSync(Buffer.from(parts.join(""), "base64")));
+          '
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-planner.html
+          git diff --cached --quiet || git commit -m "Rebuild study-planner.html from payloads"
+          git push
