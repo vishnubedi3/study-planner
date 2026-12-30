@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>sync probe</title></head>
+<body>
+<pre id="out">running...</pre>
+<script>
+(async function(){
+  var out = document.getElementById('out');
+  function log(s){ out.textContent += '\n' + s; }
+  async function probe(name, fn){
+    try { var r = await fn(); log(name + ' :: ' + JSON.stringify(r)); return r; }
+    catch(e){ log(name + ' :: FAIL ' + e.message); return null; }
+  }
+  var created = await probe('jsonblob.create', async function(){
+    var r = await fetch('https://jsonblob.com/api/jsonBlob', {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({done:[], updated:0})});
+    var loc = r.headers.get('Location') || r.headers.get('location') || '';
+    var t = await r.text();
+    return {status:r.status, loc:loc, body:t.slice(0,100)};
+  });
+  if (created && created.loc) {
+    var u = created.loc;
+    await probe('jsonblob.get', async function(){ var r = await fetch(u, {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
+    await probe('jsonblob.put', async function(){ var r = await fetch(u, {method:'PUT', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({done:['probe'], updated:1})}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
+    await probe('jsonblob.get2', async function(){ var r = await fetch(u + '?t=' + Date.now(), {headers:{'Accept':'application/json'}}); return {status:r.status, body:(await r.text()).slice(0,100)}; });
+    log('BLOB=' + u);
+  }
+  log('DONE');
+})();
+</script>
+</body>
+</html>
