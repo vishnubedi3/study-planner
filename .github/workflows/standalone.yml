@@ -1,0 +1,21 @@
+name: Patch standalone HTML
+on:
+  push:
+    paths:
+      - 'patch-v13.js'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch to study-planner.html
+        run: node patch-v13.js
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-planner.html
+          git diff --cached --quiet || git commit -m "Reword block countdown pill (v13)"
+          git push
