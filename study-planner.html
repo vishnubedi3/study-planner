@@ -419,7 +419,7 @@
     <p class="note"><b>Note.</b> For each Science chapter, cover every section, topic, activity, example, diagram, derivation, quick check and chapter-end question. Science chapter titles and page ranges come from your Science PDF.</p>
     <div class="foot-row">
       <button class="reset" id="resetBtn" type="button">Reset progress</button>
-      <p class="stamp">Study Atlas · build v13 · 31 Dec 2026, 09:45 IST</p>
+      <p class="stamp">Study Atlas · build v14 · 31 Dec 2026, 22:30 IST</p>
     </div>
   </div>
 </footer>
@@ -702,7 +702,7 @@
   function applyDone(next){
     done = new Set(next);
     try { localStorage.setItem(KEY, JSON.stringify(Array.from(done))); } catch (e) {}
-    rowMap.forEach(function(r, id){ r.input.checked = done.has(id); });
+    paintBoxes();
     sync();
     applyFilters();
     renderUpNext();
@@ -847,7 +847,7 @@
       const rows = d.tasks.length ? d.tasks.map(function(t){
         return '<li class="tli">' +
           '<label class="task" data-subj="' + t.subj + '" data-id="' + t.id + '">' +
-            '<input type="checkbox" data-id="' + t.id + '"' + (done.has(t.id) ? ' checked' : '') + ' aria-label="' + esc(t.text) + '">' +
+            '<input type="checkbox" autocomplete="off" data-id="' + t.id + '"' + (done.has(t.id) ? ' checked' : '') + ' aria-label="' + esc(t.text) + '">' +
             '<span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.6"/></svg></span>' +
             '<span class="ttext">' + esc(t.text) + '</span>' +
             '<span class="ttag">' + SUBJ[t.subj].name + '</span>' +
@@ -914,7 +914,12 @@
   const RING_C = 2 * Math.PI * 56;
   ringVal.style.strokeDasharray = RING_C;
 
+  function paintBoxes(){
+    rowMap.forEach(function(r, id){ if (r.input) r.input.checked = done.has(id); });
+  }
+
   function sync(){
+    paintBoxes();
     const doneN = tasks.filter(function(t){ return done.has(t.id); }).length;
     const pct = Math.round(doneN / TOTAL * 100);
     document.getElementById('doneN').textContent = doneN;
@@ -1178,6 +1183,12 @@
   setInterval(renderCountdown, 60000);
   pullCloud();
   setInterval(pullCloud, 60000);
+
+  /* a browser can restore old checkbox states on reload or back — repaint them from state */
+  window.addEventListener('load', function(){ paintBoxes(); sync(); });
+  window.addEventListener('pageshow', function(){ paintBoxes(); sync(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { paintBoxes(); sync(); } });
+  setTimeout(function(){ paintBoxes(); sync(); }, 300);
 })();
 </script>
 </body>
