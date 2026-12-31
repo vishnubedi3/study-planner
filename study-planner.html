@@ -342,7 +342,7 @@
       <p class="kicker"><span class="kdot"></span>Study Atlas · Winter 2026–27</p>
       <h1>The Winter <em>Sprint</em></h1>
       <p class="dateline">20 December 2026 <span>→</span> 1 February 2027</p>
-      <p class="lede">Seven blocks, 128 tasks, five subjects — English, SST, ICT, Grammar and Science. The December days come from the first planner; 1 January on follows the final plan. Tick what you finish — the page keeps your place.</p>
+      <p class="lede">Seven blocks, 125 tasks, five subjects — English, SST, ICT, Grammar and Science. The December days come from the first planner; 1 January on follows the final plan. Tick what you finish — the page keeps your place.</p>
     </div>
     <div class="hero-side">
       <button class="theme-btn" id="themeBtn" data-theme-toggle type="button" aria-pressed="false" data-light-label="Dark mode" data-dark-label="Light mode"><span class="th-label">Light mode</span></button>
@@ -363,7 +363,7 @@
   </div>
   <div class="hero-band">
     <div class="wrap band-in">
-      <div class="stat"><b id="doneN">0</b><span>of 128 done</span></div>
+      <div class="stat"><b id="doneN">0</b><span>of 125 done</span></div>
       <div class="stat"><b id="leftN">0</b><span>left to tick</span></div>
       <div class="stat"><b>7</b><span>blocks</span></div>
       <div class="countdown" id="countdown" role="status" aria-live="polite"><i class="cd-dot" aria-hidden="true"></i><b id="cdNum">33</b><span id="cdText">days to 1 February 2027</span></div>
@@ -419,7 +419,7 @@
     <p class="note"><b>Note.</b> For each Science chapter, cover every section, topic, activity, example, diagram, derivation, quick check and chapter-end question. Science chapter titles and page ranges come from your Science PDF.</p>
     <div class="foot-row">
       <button class="reset" id="resetBtn" type="button">Reset progress</button>
-      <p class="stamp">Study Atlas · build v11 · 30 Dec 2026, 14:30 IST</p>
+      <p class="stamp">Study Atlas · build v12 · 31 Dec 2026, 09:35 IST</p>
     </div>
   </div>
 </footer>
@@ -603,15 +603,9 @@
       ]}
     ]},
     { label:'18–24 January', short:'18–24 Jan', days:[
-      { label:'Mon 18 Jan', iso:'2027-01-18', tasks:[
-        ['No study','no']
-      ]},
-      { label:'Tue 19 Jan', iso:'2027-01-19', tasks:[
-        ['No study','no']
-      ]},
-      { label:'Wed 20 Jan', iso:'2027-01-20', tasks:[
-        ['No study','no']
-      ]},
+      { label:'Mon 18 Jan', iso:'2027-01-18', tasks:[] },
+      { label:'Tue 19 Jan', iso:'2027-01-19', tasks:[] },
+      { label:'Wed 20 Jan', iso:'2027-01-20', tasks:[] },
       { label:'Thu 21 Jan', iso:'2027-01-21', tasks:[
         ['Grammar practice','gr'],
         ['SST Part 2 Ch 5: read NCERT','sst']
@@ -850,7 +844,7 @@
   planEl.innerHTML = weeks.map(function(w){
     const daysHTML = w.days.map(function(d){
       const pd = parseDay(d.label);
-      const rows = d.tasks.map(function(t){
+      const rows = d.tasks.length ? d.tasks.map(function(t){
         return '<li class="tli">' +
           '<label class="task" data-subj="' + t.subj + '" data-id="' + t.id + '">' +
             '<input type="checkbox" data-id="' + t.id + '"' + (done.has(t.id) ? ' checked' : '') + ' aria-label="' + esc(t.text) + '">' +
@@ -858,7 +852,7 @@
             '<span class="ttext">' + esc(t.text) + '</span>' +
             '<span class="ttag">' + SUBJ[t.subj].name + '</span>' +
           '</label></li>';
-      }).join('');
+      }).join('') : '<li class="tli rest"><span class="ttext">No study</span></li>';
       return '<article class="day' + (pd.range ? ' range' : '') + (d.tasks.length >= 4 ? ' dense' : '') + '" id="day-' + d.id + '" data-day="' + d.id + '">' +
         '<header class="day-head">' +
           '<div class="date">' + (pd.dow ? '<span class="dow">' + pd.dow + '</span>' : '') +
@@ -870,7 +864,7 @@
     }).join('');
     return '<section class="week" id="week-' + w.index + '" data-week="' + w.index + '">' +
       '<header class="week-head">' +
-        '<span class="week-num">Block ' + String(w.index + 1).padStart(2, '0') + ' · ' + w.days.length + ' days</span>' +
+        '<span class="week-num">Block ' + String(w.index + 1).padStart(2, '0') + ' · ' + w.days.length + (w.days.length === 1 ? ' day' : ' days') + '</span>' +
         '<h2>' + w.label + '</h2>' +
         '<div class="week-prog"><span class="wleft" data-weekleft="' + w.index + '"></span><div class="wbar"><i data-weekbar="' + w.index + '"></i></div>' +
           '<span data-weekcount="' + w.index + '"></span></div>' +
@@ -958,7 +952,7 @@
     days.forEach(function(d){
       const el = document.getElementById('day-' + d.id);
       const dd = d.tasks.filter(function(t){ return done.has(t.id); }).length;
-      const all = dd === d.tasks.length;
+      const all = d.tasks.length > 0 && dd === d.tasks.length;
       const isToday = d.iso === todayISO;
       const pendingN = d.tasks.filter(function(t){ return t.subj !== 'no' && !done.has(t.id); }).length;
       const isPending = d.iso < todayISO && pendingN > 0;
@@ -966,7 +960,8 @@
       el.classList.toggle('today', isToday);
       el.classList.toggle('pending', isPending);
       let label;
-      if (isPending) label = pendingN + ' pending';
+      if (!d.tasks.length) label = 'no study';
+      else if (isPending) label = pendingN + ' pending';
       else if (all) label = isToday ? 'Today · complete' : 'Complete';
       else label = isToday ? ('Today · ' + dd + '/' + d.tasks.length) : (dd + '/' + d.tasks.length);
       el.querySelector('.day-badge').textContent = label;
@@ -1032,7 +1027,7 @@
       if (match) shown++;
     });
     days.forEach(function(d){
-      const any = d.tasks.some(function(t){ return !rowMap.get(t.id).li.hidden; });
+      const any = d.tasks.length === 0 || d.tasks.some(function(t){ return !rowMap.get(t.id).li.hidden; });
       document.getElementById('day-' + d.id).hidden = !any;
     });
     weeks.forEach(function(w){
@@ -1107,7 +1102,7 @@
   });
 
   document.getElementById('resetBtn').addEventListener('click', function(){
-    if (!window.confirm('Reset every tick back to the starting plan (16 of 128 done)?')) return;
+    if (!window.confirm('Reset every tick back to the starting plan (16 of 125 done)?')) return;
     done = new Set(initialDone);
     save();
     rowMap.forEach(function(r, id){ r.input.checked = done.has(id); });
