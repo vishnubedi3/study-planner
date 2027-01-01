@@ -419,7 +419,7 @@
     <p class="note"><b>Note.</b> For each Science chapter, cover every section, topic, activity, example, diagram, derivation, quick check and chapter-end question. Science chapter titles and page ranges come from your Science PDF.</p>
     <div class="foot-row">
       <button class="reset" id="resetBtn" type="button">Reset progress</button>
-      <p class="stamp">Study Atlas · build v15 · 1 Jan 2027, 16:06 IST</p>
+      <p class="stamp">Study Atlas · build v16 · 1 Jan 2027, 16:11 IST</p>
     </div>
   </div>
 </footer>
@@ -736,7 +736,7 @@
   }
 
   function pullCloud(){
-    fetch(SYNC_URL + '?id=eq.' + SYNC_ROW + '&select=done,updated&t=' + Date.now(), { headers: SYNC_HEADERS, cache: 'no-store' })
+    fetch(SYNC_URL + '?id=eq.' + SYNC_ROW + '&select=done,updated', { headers: SYNC_HEADERS, cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(rows){
         if (!Array.isArray(rows)) return; // a failed read says nothing about the cloud: keep the local state
