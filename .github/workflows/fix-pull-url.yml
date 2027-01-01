@@ -1,0 +1,45 @@
+name: Fix the progress pull URL
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Drop the broken &t= filter from the pull URL
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from datetime import datetime, timedelta, timezone
+
+          p = "study-planner.html"
+          s = open(p, encoding="utf-8").read()
+          old = "'&select=done,updated&t=' + Date.now()"
+          new = "'&select=done,updated'"
+          if old not in s:
+              raise SystemExit("pull URL not found")
+          s = s.replace(old, new, 1)
+          ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+          stamp = "Study Atlas · build v16 · " + ist.strftime("%-d %b %Y, %H:%M IST")
+          s, n = re.subn(r"Study Atlas · build v\d+ · [^<]*IST", stamp, s)
+          if n != 1:
+              raise SystemExit("build stamp not found")
+          open(p, "w", encoding="utf-8").write(s)
+          print("patched:", stamp)
+          PY
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-planner.html
+          git commit -m "Fix the Supabase pull URL: drop the &t= filter PostgREST rejects, so reads work and progress syncs"
+          git push
