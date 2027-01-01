@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#16191D" />
+<meta name="description" content="Study Atlas — the Winter Sprint study planner, 20 December 2026 to 1 February 2027: 125 tasks across English, SST, ICT, Grammar and Science." />
 <title>Study Atlas — The Winter Sprint</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316191D'/%3E%3Cpath d='M7 16.5l6 6 12-12' fill='none' stroke='%23C3B388' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <style>
   :root{
     --paper:#16191D;
@@ -170,7 +172,7 @@
   .dnum{font-family:var(--serif);font-size:42px;line-height:.85;letter-spacing:-.02em}
   .dmon{font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
   .day.range .dnum{font-size:26px;letter-spacing:-.01em}
-  .day-badge{font:600 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .day-badge{font:600 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
   .day.complete .day-badge{color:var(--mint)}
   .day.pending .day-badge{color:var(--rose)}
   .day.pending .dnum{color:var(--rose)}
@@ -199,8 +201,8 @@
   .task input:focus-visible + .check{outline:2px solid var(--sc);outline-offset:2px}
   .ttext{flex:1;font-family:var(--serif);font-size:16.5px;line-height:1.4}
   .task input:checked ~ .ttext{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
-  .ttag{flex:0 0 auto;font:600 8.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--sc);padding-top:8px}
-  .task input:checked ~ .ttag{opacity:.45}
+  .ttag{flex:0 0 auto;font:600 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sc);padding-top:7px}
+  .task input:checked ~ .ttag{opacity:.55}
   .day.dense .tasks{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;align-content:start}
 
   /* ---------- syllabus status ---------- */
@@ -327,6 +329,15 @@
     .syl-grid{grid-template-columns:1fr}
     footer{margin-top:44px}
   }
+  .skip{position:absolute;left:12px;top:-60px;z-index:120;background:var(--gold);color:var(--on-gold);font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 15px;border-radius:8px;text-decoration:none}
+  .skip:focus{top:12px}
+  #plan{scroll-margin-top:92px}
+  #plan:focus{outline:none}
+  .empty p{margin:0}
+  .empty-clear{margin-top:14px;border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:border-color .2s}
+  .empty-clear:hover{border-color:var(--ink)}
+  .empty-clear:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+  .wp[hidden]{display:none}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{transition:none !important;animation:none !important}
@@ -334,6 +345,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#plan">Skip to the plan</a>
 <div class="grain" aria-hidden="true"></div>
 
 <header class="hero">
@@ -366,7 +378,7 @@
       <div class="stat"><b id="doneN">0</b><span>of 125 done</span></div>
       <div class="stat"><b id="leftN">0</b><span>left to tick</span></div>
       <div class="stat"><b>7</b><span>blocks</span></div>
-      <div class="countdown" id="countdown" role="status" aria-live="polite"><i class="cd-dot" aria-hidden="true"></i><b id="cdNum">33</b><span id="cdText">days to 1 February 2027</span></div>
+      <div class="countdown" id="countdown"><i class="cd-dot" aria-hidden="true"></i><b id="cdNum">33</b><span id="cdText">days to 1 February 2027</span></div>
       <div class="bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="overallBar"></i></div>
     </div>
   </div>
@@ -386,14 +398,17 @@
   <div class="controls">
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-      <input id="search" type="search" placeholder="Find a task, chapter or poem…" aria-label="Search tasks" autocomplete="off" />
+      <input id="search" type="search" placeholder="Find a task, chapter, poem or date…" aria-label="Search tasks by name or date" autocomplete="off" />
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter by subject"></div>
     <label class="toggle"><input type="checkbox" id="hideDone" /><span class="tg"></span>Hide completed</label>
   </div>
 
-  <div id="plan"></div>
-  <p class="empty" id="emptyNote" hidden>Nothing matches that filter. Try another word, or switch the subject back to All.</p>
+  <div id="plan" tabindex="-1"></div>
+  <div class="empty" id="emptyNote" hidden>
+    <p>Nothing matches that filter. Try another word, or switch the subject back to All.</p>
+    <button class="empty-clear" id="clearFilters" type="button">Clear filters</button>
+  </div>
   <section class="syllabus" aria-labelledby="sylTitle">
     <header class="week-head">
       <span class="week-num">Syllabus</span>
@@ -419,7 +434,7 @@
     <p class="note"><b>Note.</b> For each Science chapter, cover every section, topic, activity, example, diagram, derivation, quick check and chapter-end question. Science chapter titles and page ranges come from your Science PDF.</p>
     <div class="foot-row">
       <button class="reset" id="resetBtn" type="button">Reset progress</button>
-      <p class="stamp">Study Atlas · build v16 · 1 Jan 2027, 16:11 IST</p>
+      <p class="stamp">Study Atlas · build v17 · 1 Jan 2027, 16:28 IST</p>
     </div>
   </div>
 </footer>
@@ -674,7 +689,7 @@
     w.days.forEach(function(d, di){
       const day = { id: wi + '-' + di, week: wi, label:d.label, iso:d.iso, tasks:[] };
       d.tasks.forEach(function(t, ti){
-        const task = { id: d.iso + '-' + ti, text:t[0], subj:t[1], initialDone: !!t[2], day: day.id, week: wi };
+        const task = { id: d.iso + '-' + ti, text:t[0], subj:t[1], initialDone: !!t[2], day: day.id, week: wi, dayLabel: d.label };
         tasks.push(task); day.tasks.push(task);
       });
       days.push(day); wk.days.push(day);
@@ -816,8 +831,11 @@
     else done = new Set(initialDone);
   }
 
-  const now = new Date();
-  const todayISO = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  function isoToday(){
+    const n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+  let todayISO = isoToday();
 
   /* ---------- countdown to the final deadline ---------- */
   const DEADLINE = new Date(2027, 1, 1, 0, 0, 0, 0);
@@ -857,6 +875,12 @@
     railShort.textContent = days > 0 ? (days === 1 ? 'day' : 'days') : (days === 0 ? 'today' : 'past');
   }
 
+  function dayTick(){
+    renderCountdown();
+    const t = isoToday();
+    if (t !== todayISO) { todayISO = t; sync(); renderUpNext(); }
+  }
+
   function esc(s){
     return String(s).replace(/[&<>"]/g, function(c){
       return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
@@ -876,7 +900,7 @@
       const rows = d.tasks.length ? d.tasks.map(function(t){
         return '<li class="tli">' +
           '<label class="task" data-subj="' + t.subj + '" data-id="' + t.id + '">' +
-            '<input type="checkbox" autocomplete="off" data-id="' + t.id + '"' + (done.has(t.id) ? ' checked' : '') + ' aria-label="' + esc(t.text) + '">' +
+            '<input type="checkbox" autocomplete="off" data-id="' + t.id + '"' + (done.has(t.id) ? ' checked' : '') + ' aria-label="' + esc(t.text) + ' — ' + esc(d.label) + '">' +
             '<span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.6"/></svg></span>' +
             '<span class="ttext">' + esc(t.text) + '</span>' +
             '<span class="ttag">' + SUBJ[t.subj].name + '</span>' +
@@ -927,7 +951,7 @@
     ['sci', 'Science', 'var(--sci)']
   ];
   chipsEl.innerHTML = CHIPS.map(function(c){
-    return '<button class="chip' + (c[0] === 'all' ? ' on' : '') + '" type="button" data-filter="' + c[0] + '">' +
+    return '<button class="chip' + (c[0] === 'all' ? ' on' : '') + '" type="button" data-filter="' + c[0] + '" aria-pressed="' + (c[0] === 'all') + '">' +
       (c[2] ? '<span class="dot" style="background:' + c[2] + '"></span>' : '') + c[1] + '</button>';
   }).join('');
 
@@ -1049,13 +1073,21 @@
   /* ---------- filters ---------- */
   const state = { filter:'all', q:'', hideDone:false };
 
+  function queryRe(q){
+    const parts = q.split(/\s+/).filter(Boolean).map(function(tok){
+      return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    });
+    return parts.length ? new RegExp('(?:^|[^a-z0-9])' + parts.join('\\s+')) : null;
+  }
+
   function applyFilters(){
     const q = state.q.trim().toLowerCase();
+    const re = queryRe(q);
     let shown = 0;
     tasks.forEach(function(t){
       const r = rowMap.get(t.id);
       const match = (state.filter === 'all' || t.subj === state.filter) &&
-        (!q || t.text.toLowerCase().indexOf(q) !== -1) &&
+        (!re || re.test((t.text + ' ' + t.dayLabel).toLowerCase())) &&
         (!state.hideDone || !done.has(t.id));
       r.li.hidden = !match;
       if (match) shown++;
@@ -1067,6 +1099,8 @@
     weeks.forEach(function(w){
       const any = w.days.some(function(d){ return !document.getElementById('day-' + d.id).hidden; });
       document.getElementById('week-' + w.index).hidden = !any;
+      const pill = railEl.querySelector('[data-go="' + w.index + '"]');
+      if (pill) pill.hidden = !any;
     });
     document.getElementById('emptyNote').hidden = shown > 0;
   }
@@ -1075,7 +1109,11 @@
     state.filter = 'all'; state.q = ''; state.hideDone = false;
     document.getElementById('search').value = '';
     document.getElementById('hideDone').checked = false;
-    chipsEl.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c.dataset.filter === 'all'); });
+    chipsEl.querySelectorAll('.chip').forEach(function(c){
+      const on = c.dataset.filter === 'all';
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     applyFilters();
   }
 
@@ -1118,16 +1156,30 @@
     r.input.focus({ preventScroll:true });
   });
 
-  document.getElementById('search').addEventListener('input', function(e){
+  const searchEl = document.getElementById('search');
+  searchEl.addEventListener('input', function(e){
     state.q = e.target.value;
     applyFilters();
+  });
+  searchEl.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && e.target.value) { e.target.value = ''; state.q = ''; applyFilters(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    e.preventDefault();
+    searchEl.focus();
   });
 
   chipsEl.addEventListener('click', function(e){
     const chip = e.target.closest('.chip');
     if (!chip) return;
     state.filter = chip.dataset.filter;
-    chipsEl.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === chip); });
+    chipsEl.querySelectorAll('.chip').forEach(function(c){
+      c.classList.toggle('on', c === chip);
+      c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+    });
     applyFilters();
   });
 
@@ -1135,6 +1187,8 @@
     state.hideDone = e.target.checked;
     applyFilters();
   });
+
+  document.getElementById('clearFilters').addEventListener('click', clearFilters);
 
   document.getElementById('resetBtn').addEventListener('click', function(){
     if (!window.confirm('Reset every tick back to the starting plan (16 of 125 done)?')) return;
@@ -1163,7 +1217,10 @@
         if (!document.getElementById('week-' + i).hidden) { current = i; break; }
       }
     }
-    pills.forEach(function(p, i){ p.classList.toggle('active', i === current); });
+    pills.forEach(function(p, i){
+      p.classList.toggle('active', i === current);
+      if (i === current) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
     const p = pills[current];
     if (p) {
       const r = p.getBoundingClientRect();
@@ -1210,7 +1267,7 @@
   renderCountdown();
   applyFilters();
   spy();
-  setInterval(renderCountdown, 60000);
+  setInterval(dayTick, 60000);
   pullCloud();
   setInterval(pullCloud, 60000);
 
